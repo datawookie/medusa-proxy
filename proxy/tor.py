@@ -15,6 +15,16 @@ CONFIG_PATH = "/etc/tor/torrc"
 WORKING_TIMEOUT = 5
 
 
+def format_status(port, ip, pid, location=None):
+    place = "---"
+    coordinates = "---"
+    if location:
+        place = f"({location['countryCode']}) {location['city']}"
+        coordinates = f"{location['lat']:+6.2f} / {location['lon']:+7.2f}"
+
+    return f"{port:<5} | {ip:<15} | {pid:>5} | {place:<29} | {coordinates}"
+
+
 class Tor(Service):
     executable = "/usr/bin/tor"
     count = 0
@@ -101,7 +111,7 @@ class Tor(Service):
             ip = "---"
             result = False
 
-        location = ""
+        location = None
         #
         if result:
             # Get IP location.
@@ -109,29 +119,20 @@ class Tor(Service):
             try:
                 response = requests.get(
                     f"http://ip-api.com/json/{ip}",
-                    proxies=proxies,
                     timeout=WORKING_TIMEOUT,
                 )
-                location = response.json()
+                data = response.json()
+                if data.get("status") == "success":
+                    location = data
             except (
                 json.decoder.JSONDecodeError,
-                requests.exceptions.ConnectTimeout,
-                requests.exceptions.ReadTimeout,
-                requests.exceptions.ConnectionError,
+                ConnectionError,
+                requests.exceptions.RequestException,
             ):
                 log.warning("🚨 Failed to get location.")
 
-            if location:
-                location = [
-                    "",
-                    f"{location['country']:15}",
-                    f"{location['city']:18}",
-                    f"{location['lat']:+6.2f} / {location['lon']:+7.2f}",
-                ]
-                location = " | ".join(location)
-
         pid = self.pid if self.pid is not None else "----"
-        log.info(f"port {self.port}: {ip:>15} | PID {pid:>4}" + location)
+        log.info(format_status(self.port, ip, pid, location))
 
         return result
 

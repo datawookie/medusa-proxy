@@ -31,6 +31,24 @@ Privoxy exposes an HTTP proxy.
 - `TOR_BRIDGES` — Bridge multiline string with bridges records (default: `""`).
 - `TOR_EXIT_NODES` — Tor exit nodes config (default: `""`, for example `TOR_EXIT_NODES=ru` or `TOR_EXIT_NODES=ru,en`).
 
+## Proxy Status Log Format
+
+Each Tor proxy status record is a single line with five fields, separated by `|`:
+
+1. `Port` — the Tor proxy port (right-aligned in a 5-character column).
+2. `IP` — the IP address of the Tor exit node (or `---` if unavailable), left-aligned in a 15-character column.
+3. `PID` — the Tor process ID (or `----`), right-aligned in a 5-character column.
+4. `Location` — `(countryCode) city` (or `---`), left-aligned in a 29-character column. Country codes and cities are abbreviated/trimmed to keep the columns aligned.
+5. `Lat / Lon` — the coordinates as `+lat /  +lon` (or `---`).
+
+Example:
+
+```
+10000 | 185.220.101.29  |    17 | (DE) Brandenburg an der Havel | +52.62 /  +13.12
+10001 | 45.66.35.37     |    14 | (NL) Amsterdam                | +52.37 /   +4.90
+10002 | ---             |  ---- | ---                           | ---
+```
+
 ## Tor Bridges
 
 Tor bridges are private entry points to the Tor network that are not publicly listed. They are special Tor relays that act like normal entry nodes but are not included in the public Tor directory. They are typically distributed privately or through controlled channels.
